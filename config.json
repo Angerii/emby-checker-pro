@@ -1,0 +1,34 @@
+{
+  "emby": {
+    "apiKey": "",
+    "userId": "",
+    "serverUrl": ""
+  },
+  "customDomains": [],
+  "targetPages": [
+    {
+      "name": "javbus.com",
+      "urlPattern": "*://javbus.com/*",
+      "enabled": true
+    },
+    {
+      "name": "www.javbus.com",
+      "urlPattern": "*://www.javbus.com/*",
+      "enabled": true
+    },
+    {
+      "name": "www.sehuatang.net",
+      "urlPattern": "https://www.sehuatang.net/*",
+      "enabled": true
+    }
+  ],
+  "selectors": {
+    "photoInfoDate": ".photo-info date:first-of-type",
+    "xpathSpan": "/html/body/div[5]/div[1]/div[2]/p[1]/span[2]",
+    "avId": "savdiv.sav-id",
+    "sehuatang": {
+      "titleLinks": "a.s.xst",
+      "threadSubject": "span#thread_subject"
+    }
+  }
+}

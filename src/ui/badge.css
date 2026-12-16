@@ -1,0 +1,38 @@
+.ec-filtered { display:none !important }
+.ec-badge {
+  --chip:#e0f6ed; --ink:#087352; --remove:#aa414a; --hover:#ffe4e6;
+  display:inline-flex; flex-wrap:wrap; max-width:100%; align-items:center; vertical-align:middle;
+  border-radius:8px; overflow:hidden; background:var(--chip); color:var(--ink);
+  margin:2px 3px; font:600 12px/1.3 system-ui,'Microsoft YaHei',sans-serif; text-indent:0;
+}
+.ec-badge--missing { --chip:#fff1dc; --ink:#9a4b09 }
+.ec-badge--failed { --chip:#ffebeb; --ink:#b3343b }
+.ec-badge--pending { --chip:#ebf0f5; --ink:#465e74 }
+.ec-badge .ec-badge-main,.ec-badge button {
+  all:unset; display:inline-flex; align-items:center; gap:3px; padding:5px 6px;
+  font:inherit; color:inherit; box-sizing:border-box; max-width:100%; transition:background .16s;
+}
+.ec-badge .ec-label { overflow-wrap:anywhere }
+.ec-badge .ec-summary { display:flex; flex:1 0 100%; flex-wrap:wrap; gap:3px 7px; align-items:center;
+  border-top:1px solid #73908938; padding:4px 6px; font-size:11px; font-weight:550; cursor:pointer }
+.ec-badge .ec-summary span { white-space:nowrap }
+.ec-badge .ec-signal { border-radius:4px; background:#ffebc1; color:#854205; padding:1px 4px }
+.ec-badge button:not(:disabled) { cursor:pointer }
+.ec-badge button:disabled { opacity:.45; cursor:not-allowed }
+.ec-badge button:not(:first-child) { border-left:1px solid #73908938 }
+.ec-badge button:not(:disabled):hover { background:#70989126 }
+.ec-badge button.ec-delete { color:var(--remove) }
+.ec-badge button.ec-delete:not(:disabled):hover { background:var(--hover) }
+.ec-badge button:focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+.ec-badge svg { display:block; flex:none; width:13px; height:13px; stroke:currentColor; fill:none; pointer-events:none }
+@media(prefers-color-scheme:dark) {
+  .ec-badge { --chip:#163d35; --ink:#87eac2; --remove:#ffa2a6; --hover:#57282f }
+  .ec-badge--missing { --chip:#432e1d; --ink:#ffc985 }
+  .ec-badge--failed { --chip:#52282f; --ink:#ffa2a6 }
+  .ec-badge--pending { --chip:#273542; --ink:#bee1fb }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ec-badge--pending svg { animation:ec-spin 1s linear infinite }
+  @keyframes ec-spin { to { transform:rotate(360deg) } }
+}
+@media(pointer:coarse) { .ec-badge button { min-height:32px } }

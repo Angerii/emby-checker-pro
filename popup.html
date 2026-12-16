@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavBus Emby Checker</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ec-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --ec-bg: #ffffff;
+      --ec-bg-page: #f6f7fa;
+      --ec-bg-soft: #f1f3f7;
+      --ec-bg-inset: #e9ecf2;
+      --ec-fg: #1c2230;
+      --ec-fg-soft: #465063;
+      --ec-fg-muted: #7c8698;
+      --ec-border: rgba(24, 32, 48, 0.10);
+      --ec-border-strong: rgba(24, 32, 48, 0.18);
+      --ec-accent: #4f46e5;
+      --ec-accent-strong: #4338ca;
+      --ec-accent-soft: rgba(79, 70, 229, 0.10);
+      --ec-accent-border: rgba(79, 70, 229, 0.28);
+      --ec-success: #047857;
+      --ec-success-soft: rgba(4, 120, 87, 0.10);
+      --ec-success-border: rgba(4, 120, 87, 0.26);
+      --ec-danger: #dc2626;
+      --ec-danger-soft: rgba(220, 38, 38, 0.09);
+      --ec-danger-border: rgba(220, 38, 38, 0.26);
+      --ec-warning: #b45309;
+      --ec-warning-soft: rgba(180, 83, 9, 0.10);
+      --ec-warning-border: rgba(180, 83, 9, 0.26);
+      --ec-radius-card: 12px;
+      --ec-radius-field: 9px;
+      --ec-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ec-bg: #171a21;
+        --ec-bg-page: #12151b;
+        --ec-bg-soft: #1e222c;
+        --ec-bg-inset: #242936;
+        --ec-fg: #eef1f7;
+        --ec-fg-soft: #c3cad8;
+        --ec-fg-muted: #8b94a7;
+        --ec-border: rgba(255, 255, 255, 0.09);
+        --ec-border-strong: rgba(255, 255, 255, 0.18);
+        --ec-accent: #818cf8;
+        --ec-accent-strong: #6d78f2;
+        --ec-accent-soft: rgba(129, 140, 248, 0.14);
+        --ec-accent-border: rgba(129, 140, 248, 0.30);
+        --ec-success: #34d399;
+        --ec-success-soft: rgba(52, 211, 153, 0.12);
+        --ec-success-border: rgba(52, 211, 153, 0.26);
+        --ec-danger: #f87171;
+        --ec-danger-soft: rgba(248, 113, 113, 0.12);
+        --ec-danger-border: rgba(248, 113, 113, 0.28);
+        --ec-warning: #fbbf24;
+        --ec-warning-soft: rgba(251, 191, 36, 0.12);
+        --ec-warning-border: rgba(251, 191, 36, 0.28);
+        --ec-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 320px;
+      min-height: 420px;
+      padding: 14px;
+      background: var(--ec-bg-page);
+      color: var(--ec-fg);
+      font-family: var(--ec-font);
+      font-size: 12.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 2px 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #818cf8 0%, #4f46e5 58%, #7c3aed 100%);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.34);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-title {
+      color: var(--ec-fg);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .brand-sub {
+      margin-top: 1px;
+      color: var(--ec-fg-muted);
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+    }
+    .version {
+      margin-left: auto;
+      padding: 2px 7px;
+      border: 1px solid var(--ec-border);
+      border-radius: 999px;
+      background: var(--ec-bg-soft);
+      color: var(--ec-fg-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .card {
+      margin-bottom: 10px;
+      padding: 11px;
+      border: 1px solid var(--ec-border);
+      border-radius: var(--ec-radius-card);
+      background: var(--ec-bg);
+      box-shadow: var(--ec-shadow-card);
+    }
+    .section-title {
+      margin-bottom: 9px;
+      color: var(--ec-fg-muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .form-group { margin-bottom: 9px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ec-fg-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .form-group input {
+      width: 100%;
+      height: 34px;
+      padding: 7px 10px;
+      border: 1px solid var(--ec-border-strong);
+      border-radius: var(--ec-radius-field);
+      background: var(--ec-bg);
+      color: var(--ec-fg);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-group input::placeholder { color: var(--ec-fg-muted); opacity: 0.75; }
+    .form-group input:hover { border-color: var(--ec-fg-muted); }
+    .form-group input:focus {
+      border-color: var(--ec-accent);
+      box-shadow: 0 0 0 3px var(--ec-accent-soft);
+    }
+
+    .domain-list {
+      max-height: 116px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ec-border-strong) transparent;
+    }
+    .domain-list::-webkit-scrollbar { width: 8px; }
+    .domain-list::-webkit-scrollbar-thumb {
+      background: var(--ec-border-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .domain-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      padding: 6px 9px;
+      border: 1px solid var(--ec-border);
+      border-radius: 8px;
+      background: var(--ec-bg-soft);
+      font-size: 11.5px;
+      color: var(--ec-fg-soft);
+    }
+    .domain-item.default { color: var(--ec-fg-muted); }
+    .domain-item .delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ec-fg-muted);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .domain-item .delete-btn:hover { background: var(--ec-danger-soft); color: var(--ec-danger); }
+    .domain-item .delete-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .add-domain { display: flex; gap: 6px; }
+    .add-domain input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 32px;
+      padding: 6px 9px;
+      border: 1px solid var(--ec-border-strong);
+      border-radius: var(--ec-radius-field);
+      background: var(--ec-bg);
+      color: var(--ec-fg);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .add-domain input:focus {
+      border-color: var(--ec-accent);
+      box-shadow: 0 0 0 3px var(--ec-accent-soft);
+    }
+    .add-domain button {
+      flex: 0 0 auto;
+      padding: 0 11px;
+      border: 1px solid var(--ec-accent-border);
+      border-radius: var(--ec-radius-field);
+      background: var(--ec-accent-soft);
+      color: var(--ec-accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .add-domain button:hover { border-color: var(--ec-accent); }
+
+    .actions { display: grid; gap: 7px; margin-top: 2px; }
+    .btn {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--ec-border-strong);
+      border-radius: var(--ec-radius-field);
+      background: var(--ec-bg);
+      color: var(--ec-fg-soft);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: var(--ec-bg-soft); color: var(--ec-fg); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--ec-accent); outline-offset: 2px; }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn-primary {
+      border-color: transparent;
+      background: var(--ec-accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.26);
+    }
+    .btn-primary:hover { background: var(--ec-accent-strong); color: #ffffff; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-card {
+      padding: 9px 10px;
+      border: 1px solid var(--ec-border);
+      border-radius: var(--ec-radius-card);
+      background: var(--ec-bg);
+      text-align: center;
+      box-shadow: var(--ec-shadow-card);
+    }
+    .stat-card .value {
+      color: var(--ec-fg);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card .label {
+      margin-top: 2px;
+      color: var(--ec-fg-muted);
+      font-size: 10.5px;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--ec-border);
+      border-radius: var(--ec-radius-field);
+      background: var(--ec-bg);
+      font-size: 11.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .status.success {
+      border-color: var(--ec-success-border);
+      background: var(--ec-success-soft);
+      color: var(--ec-success);
+    }
+    .status.error {
+      border-color: var(--ec-danger-border);
+      background: var(--ec-danger-soft);
+      color: var(--ec-danger);
+    }
+    .status.info {
+      border-color: var(--ec-accent-border);
+      background: var(--ec-accent-soft);
+      color: var(--ec-accent);
+    }
+    .status.hidden { display: none; }
+
+    footer {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--ec-border);
+      color: var(--ec-fg-muted);
+      font-size: 10px;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand" aria-hidden="true">EC</span>
+    <div class="brand-copy">
+      <div class="brand-title">Emby Checker</div>
+      <div class="brand-sub">JavBus / JavDB / Sehuatang</div>
+    </div>
+    <span class="version" id="version">v-</span>
+  </header>
+
+  <section class="card">
+    <div class="section-title">服务器设置</div>
+    <div class="form-group">
+      <label for="serverUrl">服务器地址</label>
+      <input type="text" id="serverUrl" placeholder="http://192.168.1.100:8096">
+    </div>
+    <div class="form-group">
+      <label for="apiKey">API Key</label>
+      <input type="text" id="apiKey" placeholder="管理员 API Key">
+    </div>
+    <div class="form-group">
+      <label for="userId">用户 ID</label>
+      <input type="text" id="userId" placeholder="用户 ID">
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">JavBus 域名</div>
+    <div class="domain-list" id="domainList"></div>
+    <div class="add-domain">
+      <input type="text" id="newDomain" placeholder="例如 javbus.co">
+      <button id="addDomainBtn" type="button">添加</button>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="saveBtn" type="button">保存配置</button>
+    <button class="btn" id="refreshBtn" type="button">刷新数据</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="value" id="movieCount">-</div>
+      <div class="label">影片数量</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="lastUpdate">-</div>
+      <div class="label">最后更新</div>
+    </div>
+  </div>
+
+  <div class="status hidden" id="status"></div>
+
+  <footer>Emby Checker Pro · 油猴主维护线</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "javbus-emby-checker-pro",
+  "version": "1.12.1",
+  "description": "JavBus / JavDB / Sehuatang Emby Checker Pro — 检测番号是否已存在于 Emby 库中",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/Angerii/emby-checker-pro",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Angerii/emby-checker-pro.git"
+  },
+  "bugs": "https://github.com/Angerii/emby-checker-pro/issues",
+  "type": "module",
+  "scripts": {
+    "build": "node build.cjs",
+    "pretest": "node build.cjs",
+    "test": "vitest run",
+    "check": "node --check content.js && node --check background.js && node --check popup.js && node --check build.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "jsdom": "^26.1.0",
+    "vitest": "^4.1.8"
+  }
+}
